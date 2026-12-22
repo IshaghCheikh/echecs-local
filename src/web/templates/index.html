@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Jeu d'échecs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Jeu d'échecs</h1>
+
+    <table>
+        {% for i in range(8) %}
+            <tr>
+                {% for j in range(8) %}
+
+                    {% if (i + j) % 2 == 0 %}
+                        <td class="clair">{{ plateau[i][j] }}</td>
+                    {% else %}
+                        <td class="fonce">{{ plateau[i][j] }}</td>
+                    {% endif %}
+
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </table>
+
+<form method="post">
+    <label for="coup">Coup :</label>
+    <input type="text" id="coup" name="coup"
+           placeholder="e2e4" maxlength="5" required>
+    <button type="submit">Jouer</button>
+</form>
+
+</body>
+</html>
