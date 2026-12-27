@@ -9,28 +9,61 @@
 
     <h1>Jeu d'échecs</h1>
 
+    <p class="statut">{{ statut }}</p>
+
+    {% for message in get_flashed_messages() %}
+        <p class="erreur">{{ message }}</p>
+    {% endfor %}
+
     <table>
         {% for i in range(8) %}
             <tr>
-                {% for j in range(8) %}
+                <th>{{ 8 - i }}</th>
 
+                {% for j in range(8) %}
                     {% if (i + j) % 2 == 0 %}
                         <td class="clair">{{ plateau[i][j] }}</td>
                     {% else %}
                         <td class="fonce">{{ plateau[i][j] }}</td>
                     {% endif %}
-
                 {% endfor %}
             </tr>
         {% endfor %}
+
+        <tr>
+            <th></th>
+            {% for lettre in "abcdefgh" %}
+                <th>{{ lettre }}</th>
+            {% endfor %}
+        </tr>
     </table>
 
 <form method="post">
     <label for="coup">Coup :</label>
     <input type="text" id="coup" name="coup"
-           placeholder="e2e4" maxlength="5" required>
-    <button type="submit">Jouer</button>
+           placeholder="e2e4" maxlength="5" required
+           {% if terminee %}disabled{% endif %}>
+
+    <button type="submit"
+            {% if terminee %}disabled{% endif %}>
+        Jouer
+    </button>
 </form>
+
+<div class="actions">
+
+    <form method="post" action="{{ url_for('abandonner') }}">
+        <button type="submit"
+                {% if terminee %}disabled{% endif %}>
+            Abandonner
+        </button>
+    </form>
+
+    <form method="post" action="{{ url_for('nouvelle_partie') }}">
+        <button type="submit">Nouvelle partie</button>
+    </form>
+
+</div>
 
 </body>
 </html>
