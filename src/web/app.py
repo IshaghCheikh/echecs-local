@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from secrets import token_hex
+from werkzeug.wrappers import Response
 from src.jeu.partie import Partie
 
 app = Flask(__name__)
@@ -7,7 +8,7 @@ app.secret_key = token_hex(32)
 partie = Partie()
 
 @app.route("/", methods=["GET", "POST"])
-def accueil():
+def accueil() -> str | Response:
     if request.method == "POST":
         coup = request.form.get("coup", "")
 
@@ -22,16 +23,25 @@ def accueil():
     statut = partie.statut_partie()
     terminee = partie.terminee() # vérifie si la partie est terminée pour bloquer la saisie de coups
 
-    return render_template("index.html", plateau=plateau, statut=statut, terminee=terminee)
+    # Surlignage du dernier coup du bot
+    depart = None
+    arrivee = None
+
+    if partie.board.move_stack:
+        dernier_coup = partie.board.peek()
+        depart = dernier_coup.from_square
+        arrivee = dernier_coup.to_square
+
+    return render_template("index.html", plateau=plateau, statut=statut, terminee=terminee, depart=depart, arrivee=arrivee)
 
 @app.route("/abandonner", methods=["POST"])
-def abandonner():
+def abandonner() -> Response:
     partie.abandonner()
     return redirect(url_for("accueil"))
 
 
 @app.route("/nouvelle_partie", methods=["POST"])
-def nouvelle_partie():
+def nouvelle_partie() -> Response:
     partie.nouvelle_partie()
     return redirect(url_for("accueil"))
 

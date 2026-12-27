@@ -21,11 +21,17 @@
                 <th>{{ 8 - i }}</th>
 
                 {% for j in range(8) %}
-                    {% if (i + j) % 2 == 0 %}
+
+                    {% set case = (7 - i) * 8 + j %}
+
+                    {% if case == depart or case == arrivee %}
+                        <td class="dernier">{{ plateau[i][j] }}</td>
+                    {% elif (i + j) % 2 == 0 %}
                         <td class="clair">{{ plateau[i][j] }}</td>
                     {% else %}
                         <td class="fonce">{{ plateau[i][j] }}</td>
                     {% endif %}
+
                 {% endfor %}
             </tr>
         {% endfor %}

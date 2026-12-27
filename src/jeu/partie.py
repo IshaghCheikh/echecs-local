@@ -4,7 +4,7 @@ from .bot import choisir_coup
 
 
 class Partie:
-    def __init__(self):
+    def __init__(self) -> None:
         self.nouvelle_partie()
 
     def nouvelle_partie(self) -> None:
