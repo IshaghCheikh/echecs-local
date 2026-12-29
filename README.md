@@ -37,8 +37,23 @@ Le serveur Flask utilise l'adresse par défaut http://127.0.0.1:5000. Arrêtez l
 
 ### Docker
 
+Installez et démarrez Docker Desktop ou un moteur compatible avec la commande
+`docker`. Avec Colima sur macOS, lancez `colima start`. Python et les dépendances
+sont installés dans l’image.
+
+Depuis la racine du dépôt, construisez l’image puis lancez le jeu en local.
+
 ```bash
+docker build -t echecs-local .
+docker run --rm -p 127.0.0.1:5001:5001 echecs-local
 ```
+
+Ouvrez [le jeu](http://127.0.0.1:5001), saisissez `e2e4` et vérifiez que le bot
+répond. Si le port 5001 est occupé, remplacez `127.0.0.1:5001:5001` par
+`127.0.0.1:5002:5001` et ouvrez http://127.0.0.1:5002.
+
+Arrêtez le conteneur avec `Ctrl+C`. La partie en cours est perdue à l’arrêt.
+Après une modification du code ou des dépendances, relancez les deux commandes.
 
 ## Utilisation
 
