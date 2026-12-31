@@ -2,7 +2,9 @@
 
 Jouer aux échecs dans son navigateur, entièrement en local. Ce dépôt propose une implémentation du jeu d'échecs en python, avec une interface graphique. 
 
-Votre adversaire est un bot, pour le moment limité à jouer au hasard parmi les coups légaux. Le jeu vous permet de jouer, d'abandonner une partie et d'en recommencer. Il détecte automatiquement les mats et pats.
+Votre adversaire est un bot à la difficulté paramétrable. La difficulté la plus faible laisse le bot jouer au hasard, les difficultés supérieures utilisent l'algorithme Minimax avec une profondeur de recherche croissante (0, 1, 2 ou 3 demi-coups). Le jeu vous permet de jouer, d'abandonner une partie et d'en recommencer. Il détecte automatiquement les mats et pats.
+
+L'algorithme Minimax explore les coups possibles en partant de l'état du plateau suite au coup du joueur. Chaque nouvel état du plateau est noté par les points de matériel restant, ce qui pénalise une perte de pièce et avantage un gain de pièce. Le bot cherche à maximiser la valeur de son coup, tout en anticipant le fait que le joueur jouera son meilleur coup, qui est le pire coup pour le bot. Pour réduire le nombre de coups à explorer, nous utilisons un élagage alpha-bêta.
 
 Le dépôt est séparé entre le moteur d'échecs `src/jeu` et l'interface web `src/web`. La librairie `python-chess` gère les règles du jeu.
 
