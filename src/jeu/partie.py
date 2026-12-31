@@ -7,7 +7,11 @@ class Partie:
     def __init__(self) -> None:
         self.nouvelle_partie()
 
-    def nouvelle_partie(self) -> None:
+    def nouvelle_partie(self, profondeur: int = 0) -> None:
+        if profondeur not in range(4):
+            raise ValueError("Niveau invalide.")
+
+        self.profondeur = profondeur
         self.board = chess.Board()
         self.abandon = False
 
@@ -36,7 +40,7 @@ class Partie:
         if self.terminee() or self.board.turn != chess.BLACK:
             return None
 
-        move = choisir_coup(self.board)
+        move = choisir_coup(self.board, self.profondeur)
         if move is not None:
             self.board.push(move)
         return move

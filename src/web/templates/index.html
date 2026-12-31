@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <title>Jeu d'échecs</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
 </head>
 <body>
 
     <h1>Jeu d'échecs</h1>
-
+    <p>Difficulté actuelle : {{ niveau }}</p>
     <p class="statut">{{ statut }}</p>
 
     {% for message in get_flashed_messages() %}
@@ -66,7 +67,20 @@
     </form>
 
     <form method="post" action="{{ url_for('nouvelle_partie') }}">
+
+        <label for="niveau">Difficulté</label>
+
+        <select id="niveau" name="niveau">
+            {% for nom in niveaux %}
+                <option value="{{ nom }}"
+                        {% if nom == niveau %}selected{% endif %}>
+                    {{ nom }}
+                </option>
+            {% endfor %}
+        </select>
+
         <button type="submit">Nouvelle partie</button>
+
     </form>
 
 </div>
