@@ -1,0 +1,9 @@
+[Event "TD(0) self-play"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "TD White"]
+[Black "TD Black"]
+[Result "1-0"]
+
+1. h4 g5 2. hxg5 e6 3. Rxh7 Rxh7 4. c3 Qxg5 5. b3 Qxg2 6. Bxg2 Ba3 7. Bxa3 Kd8 8. Bxb7 Bxb7 9. Qc2 Ke8 10. Qxh7 Bg2 11. Qxg8# 1-0

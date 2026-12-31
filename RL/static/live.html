@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TD(0) · Live chess</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091c21;color:#f1eddf;font:16px system-ui}
+main{width:min(96vw,calc(85vh + 242px),990px);margin:3vh auto}header,.player{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:16px}h1{font-size:23px;margin:0}small{color:#92dcca;letter-spacing:2px;font-weight:bold}
+section{display:grid;grid-template-columns:1fr 254px;gap:18px}aside,article{background:#132d32;border-radius:14px;overflow:hidden}
+.player{padding:10px 18px;font-weight:600}.player select{font-size:15px;color:#c5f2e5;padding:7px;max-width:72%}
+svg{display:block;width:100%}aside{padding:18px;display:flex;flex-direction:column;gap:12px}
+#status{font-size:20px;font-weight:600;color:#ffdc89}
+#log{height:0;flex:1;overflow:auto;line-height:1.9;font-variant-numeric:tabular-nums}
+#log div{display:grid;grid-template-columns:20% 40% 40%}#log div:last-child{color:#ffdc89}
+button,select{cursor:pointer;background:#26474c;color:inherit;border:0;border-radius:8px;padding:11px;font:inherit}
+button:hover{filter:brightness(1.16)}#play{background:#9ee3c9;color:#092625;font-weight:bold}label{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:700px){section{display:block}aside{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;padding:12px}#log{height:66px;grid-column:1/-1}main{margin:10px auto}h1{font-size:18px}}
+</style>
+<main><header><h1>TD(0) · Model match</h1><small id="live">READY</small></header>
+<section><article><div class="player">● Black <select aria-label="Black model" id="black"></select></div>
+<div id="board"></div><div class="player">○ White <select aria-label="White model" id="white"></select></div></article>
+<aside><div id="status"></div><small>MOVES</small><div id="log"></div>
+<button id="play">Start live game</button><button id="step">Next move</button>
+<label>Speed<select id="speed"><option value="3000">0.5×</option><option selected value="1500">1×</option><option value="750">2×</option><option value="300">5×</option></select></label>
+<button id="reset">New game</button><button id="swap">Swap & restart</button></aside></section></main>
+<script>
+const el=id=>document.getElementById(id)
+let moves=[],running=false,done=false,busy=false,timer,epoch=0
+function controls(){
+ el('live').textContent=done?'FINISHED':running?'● LIVE':moves.length?'PAUSED':'READY'
+ el('play').textContent=done?'Play again':running?'Pause':moves.length?'Resume':'Start live game'
+ el('step').disabled=running||busy||done
+}
+async function tick(advance=true){
+ if(busy||done)return
+ const id=epoch
+ busy=true;controls()
+ try{
+ const res=await fetch('/position',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({moves,white:+white.value,black:+black.value,advance})})
+ if(!res.ok)throw Error(res.status)
+ const d=await res.json()
+ if(id!==epoch)return
+ el('board').innerHTML=d.svg;el('status').textContent=d.status;done=d.done
+ if(d.san){
+ const log=el('log')
+ if(moves.length%2===0){let row=document.createElement('div');row.innerHTML='<span>'+(1+moves.length/2)+'.</span>';log.append(row)}
+ const cell=document.createElement('span');cell.textContent=d.san;log.lastChild.append(cell)
+ moves.push(d.move);log.scrollTop=log.scrollHeight
+ }
+ if(done)running=false
+ }catch(e){if(id===epoch){running=false;el('status').textContent='Connection lost. Retry with Play.'}}
+ if(id!==epoch)return
+ busy=false;controls();if(running)timer=setTimeout(tick,+el('speed').value)
+}
+function reset(start){
+ clearTimeout(timer);epoch++;moves=[];busy=done=false;running=start;el('log').replaceChildren()
+ tick(false)
+}
+el('play').onclick=()=>{if(done)return reset(true);running=!running;clearTimeout(timer);controls();if(running)tick()}
+el('step').onclick=()=>tick()
+el('reset').onclick=()=>reset(true)
+const white=el('white'),black=el('black')
+white.onchange=black.onchange=()=>reset(false)
+el('swap').onclick=()=>{
+ const previous=white.value
+ white.value=black.value
+ black.value=previous
+ reset(true)
+}
+async function init(){
+ const controls=document.querySelectorAll('button,select')
+ controls.forEach(c=>c.disabled=true)
+ try{
+  const response=await fetch('/models')
+  const versions=await response.json()
+  for(const n of versions){
+   const label=n.toLocaleString('en-US')+' training games'
+   for(const selector of [white,black])selector.add(new Option(label,n))
+  }
+  black.value=versions.includes(5120)?5120:versions.at(-1)
+  controls.forEach(c=>c.disabled=false)
+  reset(false)
+ }catch(e){el('status').textContent='Could not load models. Reload the page.'}
+}
+init()
+</script></html>

@@ -1,0 +1,11 @@
+{
+  "extra_games": 10000,
+  "pairs": 150,
+  "offset": 40000,
+  "results": {
+    "win": 102,
+    "draw": 126,
+    "loss": 72
+  },
+  "score": 0.55
+}
